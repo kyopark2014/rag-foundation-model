@@ -16,7 +16,7 @@ from botocore.exceptions import ClientError
 project_name = "rag-fm-parser" # at least 3 characters
 region = "us-west-2"
 AGENTCORE_GATEWAY_REGION = "us-west-2"
-AGENTCORE_WEBSEARCH_GATEWAY_NAME = "gateway-websearch"
+AGENTCORE_WEBSEARCH_GATEWAY_NAME = "managed-agent"
 AGENTCORE_WEBSEARCH_TARGET_NAME = "websearch"
 git_name = "rag-foundation-model"  # Foundation Model Parser
 cloudfront_comment = "CloudFront-for-rag-project"
@@ -1340,7 +1340,7 @@ def _ensure_websearch_gateway_target(gateway_id: str) -> str:
 
 
 def get_or_create_agentcore_websearch_gateway(gateway_service_role_arn: str) -> Dict[str, str]:
-    """Create gateway-websearch with the managed web-search connector in us-west-2."""
+    """Create managed-agent gateway with the managed web-search connector in us-west-2."""
     logger.info("[3/6] Creating AgentCore Web Search gateway")
 
     gateway_id = None
