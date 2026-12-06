@@ -114,7 +114,26 @@ Knowledge Bases에서 사용할 수 있는 파서는 세 가지입니다. **이 
 | Chunking | `HIERARCHICAL` — parent 1500 / child 300 tokens, overlap 60 |
 | Embedding | `amazon.titan-embed-text-v2:0` (1024 dim) |
 | Data source prefix | `docs/{project_name}/` |
-| Vector store | OpenSearch Serverless |
+| Vector store | OpenSearch Serverless (Customer-managed) |
+
+### Managed Knowledge Base의 벡터 스토어
+
+**고객이 고르는 벡터 DB는 없습니다.** Bedrock가 내부에서 완전 관리하는 스토어를 씁니다.
+
+Amazon Bedrock **Managed Knowledge Base**는 OpenSearch Serverless·Aurora·Pinecone 같은 고객 관리형 벡터 스토어를 두지 않고, Bedrock 서비스가 프로비저닝·스케일·백업하는 **통합 스토리지**에 임베딩·텍스트·메타데이터·원본을 넣습니다. API에도 `storageConfiguration`이 없고, 사용자는 인덱스/엔진에 직접 접근하지 않습니다.
+
+| 구분 | Managed Knowledge Base | Customer-managed (본 저장소) |
+|------|------------------------|------------------------------|
+| 벡터 스토어 | Bedrock 관리 (비공개) | OpenSearch Serverless 등 **직접 선택** |
+| 스케일/튜닝 | 자동 | 고객 책임 |
+| 직접 접근 | 불가 | 가능 |
+| Create API | `type=MANAGED`, `storageConfiguration` 없음 | `type=VECTOR` + `storageConfiguration` |
+
+본 저장소(`rag-foundation-model`)는 Customer-managed 경로로 **OpenSearch Serverless**를 사용합니다. Managed KB를 쓰는 프로젝트(예: `rag-managed-kb`)에서는 AOSS 컬렉션을 만들지 않습니다. 데이터 소스 S3 URI 예시는 다음과 같습니다.
+
+```text
+s3://storage-for-rag-project-262976740991-us-west-2/docs/rag-managed-kb/
+```
 
 
 ### API 구성 방법
@@ -264,7 +283,7 @@ rag-foundation-model/
 
 본 저장소는 Self-Managed Knowledge Base에 **Foundation Model Parser**(`BEDROCK_FOUNDATION_MODEL`, `global.anthropic.claude-sonnet-4-6`)를 사용합니다. AWS 문서에서 말하는 multimodal parser는 기본 파서가 아니라, 도표·표·이미지를 해석하는 **Foundation Model Parser**와 **Bedrock Data Automation(BDA) Parser**를 가리킵니다. 과금 단위가 서로 다르므로 예측 전에 파서 종류를 구분해야 합니다.
 
-> **Managed Knowledge Base와의 차이:** Amazon Bedrock Managed Knowledge Base의 managed parser는 요금표상 multimodal document parsing이 **$0**입니다. 본 저장소처럼 직접 데이터 소스와 파서 모델을 지정하는 Self-Managed Knowledge Base에는 이 면제가 적용되지 않습니다.
+> **Managed Knowledge Base와의 차이:** Amazon Bedrock Managed Knowledge Base의 managed parser는 요금표상 multimodal document parsing이 **$0**입니다. 본 저장소처럼 직접 데이터 소스와 파서 모델을 지정하는 Self-Managed Knowledge Base에는 이 면제가 적용되지 않습니다. 또한 Managed KB는 벡터 스토어를 Bedrock가 완전 관리하므로 OpenSearch Serverless 같은 고객 관리형 스토어 비용이 발생하지 않습니다(대신 Managed KB 스토리지·Retrieve 요금이 적용됩니다). 벡터 스토어 비교는 [Managed Knowledge Base의 벡터 스토어](#managed-knowledge-base의-벡터-스토어)를 참고하세요.
 
 #### 파서별 과금 단위 (공식 문서)
 
