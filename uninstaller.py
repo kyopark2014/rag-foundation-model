@@ -16,7 +16,7 @@ from botocore.exceptions import ClientError
 project_name = "rag-fm-parser"
 region = "us-west-2"
 AGENTCORE_GATEWAY_REGION = "us-west-2"
-AGENTCORE_WEBSEARCH_GATEWAY_NAME = "managed-agent"
+AGENTCORE_WEBSEARCH_GATEWAY_NAME = "agent-gateway"
 cloudfront_comment = "CloudFront-for-rag-project"
 oai_comment = "OAI for RAG Project"
 
@@ -324,8 +324,8 @@ def _list_all_agentcore_gateway_targets(gateway_id: str):
 
 
 def delete_agentcore_websearch_gateway(skip_confirmation: bool = False) -> bool:
-    """Delete AgentCore managed-agent gateway (websearch target) and its targets."""
-    logger.info("[3.5/6] Deleting AgentCore managed-agent gateway")
+    """Delete AgentCore agent-gateway gateway (websearch target) and its targets."""
+    logger.info("[3.5/6] Deleting AgentCore agent-gateway gateway")
 
     gateway_id = None
     try:
@@ -352,11 +352,11 @@ def delete_agentcore_websearch_gateway(skip_confirmation: bool = False) -> bool:
             print("This includes ALL targets on the shared gateway (websearch + use-vault if present).")
             print("=" * 60)
             response = input(
-                "\nDelete AgentCore managed-agent gateway (shared websearch)? (yes/no) [no]: "
+                "\nDelete AgentCore agent-gateway gateway (shared websearch)? (yes/no) [no]: "
             ).strip().lower()
             if response != "yes":
                 logger.info(
-                    "  Skipping managed-agent gateway deletion (default: no)."
+                    "  Skipping agent-gateway gateway deletion (default: no)."
                 )
                 return False
 
@@ -548,7 +548,7 @@ def main():
         "--delete-agentcore-gateway",
         action="store_true",
         help=(
-            "Delete AgentCore managed-agent gateway without a separate confirmation prompt "
+            "Delete AgentCore agent-gateway gateway without a separate confirmation prompt "
             "(default: ask, default answer no)"
         ),
     )
